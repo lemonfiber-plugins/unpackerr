@@ -36,7 +36,7 @@ says how the catalogue pins this repository and how lemonfiber carries it.
   by `lemonfiber plugin record .` at the commit `targets.toml` names, the adapter
   at the digest `plugin.toml` pins in front of Unpackerr at its pinned digest.
   Re-record whenever the adapter's answers or Unpackerr's digest change.
-  `tests/conformance.rs` reads every recording with the core's own client.
+  `tests/conformance.rs` holds every recording to the judge the core reads them with.
 - **Every service declares `reaches` and `asks_for`** (`ARCH-R270`).
 - **No Python here.** The reader is spec's `first-party-plugin` workflow's.
 - **No `unwrap`, `expect`, `panic` or indexing** outside tests. The lints in
