@@ -25,6 +25,7 @@ asks_for    = "Nothing. It watches the download directories and extracts archive
 takes_data  = true
 user_mode   = "puid-env"
 replaces    = "unpackerr"
+metrics     = { port = 5656, path = "/metrics", series = ["unpackerr_gauges", "unpackerr_counters"] }
 
 [service.env]
 UMASK                    = { setting = "unpackerr:umask", default = "002" }
