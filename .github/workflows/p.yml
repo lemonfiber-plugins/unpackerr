@@ -1,0 +1,23 @@
+name: probe-metrics
+on:
+  push:
+    branches: [probe/metrics]
+permissions:
+  contents: read
+jobs:
+  metrics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          image=$(python3 -c 'import tomllib;s=tomllib.load(open("plugin.toml","rb"))["service"][0];print(s["image"]+"@"+s["digest"])')
+          docker run -d --name unpackerr -p 5656:5656 -e UN_WEBSERVER_METRICS=true -e UN_WEBSERVER_LISTEN_ADDR=0.0.0.0:5656 "$image" >/dev/null 2>&1
+          look() {
+            for n in $(seq 30); do curl -fs localhost:5656/metrics -o m && break; sleep 2; done
+            echo "SAID $1 now=$(date +%s.%N) container=$(date -d "$(docker inspect -f '{{.State.StartedAt}}' unpackerr)" +%s.%N) $(grep '^process_start' m || echo 'no process start')"
+          }
+          look first; sleep 5; docker restart unpackerr; look again
+          grep -E '^(process_|unpackerr_|go_info)' m | cut -c1-120 | sed 's/^/SAID /' | head -40
