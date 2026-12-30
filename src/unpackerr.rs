@@ -5,14 +5,17 @@
 //! shares, through the kit's shared-directory helper and owner-only, because it carries
 //! each curator's key. Its first line carries the digest of the rest, so a file whose
 //! digest no longer holds and that is not the default Unpackerr's image writes is
-//! someone's own: it is named in the refusal and never written over. Unpackerr takes a configuration once it starts
-//! again, which the core does when told so.
+//! someone's own: it is named in the refusal and never written over. Unpackerr takes a
+//! configuration once it starts again, which the core does when told so. One written
+//! already is left as it is, so the time it was written says whether Unpackerr, which says
+//! how long it has run, started since and runs with it, or has a start owed to it.
 
 pub mod config;
 pub mod events;
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::time::{Duration, SystemTime};
 
 use async_trait::async_trait;
 use lemonfiber_adapter_kit::shared::{Shared, SharedName, Unshared};
@@ -22,7 +25,7 @@ use sha2::{Digest as _, Sha256};
 
 use self::config::{Hook, Refused};
 use self::events::Events;
-use crate::adapter::IMAGE_DEFAULTS;
+use crate::adapter::{IMAGE_DEFAULTS, METRICS};
 
 /// What a failure names Unpackerr as.
 const SERVICE: &str = "Unpackerr";
@@ -49,10 +52,17 @@ const READABLE: u32 = 0o644;
 /// The bytes of randomness a token is minted from.
 const TOKEN_BYTES: usize = 32;
 
+/// The series of its metrics that says for how many seconds it has run.
+const RUNNING_FOR: &str = "unpackerr_uptime_seconds_total ";
+
+/// How long Unpackerr may take to answer its metrics.
+const ANSWERED_WITHIN: Duration = Duration::from_secs(3);
+
 /// One Unpackerr, told what to watch through its configuration directory.
 pub struct Unpackerr {
     directory: PathBuf,
     hook: String,
+    metrics: String,
     events: Arc<Events>,
 }
 
@@ -79,6 +89,7 @@ impl Unpackerr {
         let unpackerr = Self {
             directory: directory.to_path_buf(),
             hook: hook.to_owned(),
+            metrics: METRICS.to_owned(),
             events: Arc::new(Events::new(String::new())),
         };
         let token = match unpackerr.written_token().await {
@@ -89,6 +100,12 @@ impl Unpackerr {
             events: Arc::new(Events::new(token)),
             ..unpackerr
         })
+    }
+
+    /// The same Unpackerr, answering its metrics at `metrics`.
+    #[must_use]
+    pub fn measured_at(self, metrics: String) -> Self {
+        Self { metrics, ..self }
     }
 
     /// What Unpackerr has said about its work.
@@ -139,6 +156,40 @@ impl Unpackerr {
             .map_err(unshared)
     }
 
+    /// Whether `configuration` and the template are what is written already.
+    async fn holds(&self, configuration: &str) -> Result<bool, Failure> {
+        Ok(
+            self.read(CONFIGURATION).await?.as_deref() == Some(configuration)
+                && self.read(TEMPLATE).await?.as_deref() == Some(events::TEMPLATE),
+        )
+    }
+
+    /// Whether Unpackerr started since the configuration was written, so it runs with it;
+    /// not where its metrics do not say how long it has run.
+    async fn started_since(&self) -> bool {
+        let asked = SystemTime::now();
+        let Some(running) = self.running_for().await else {
+            return false;
+        };
+        let written = tokio::fs::metadata(self.directory.join(CONFIGURATION)).await;
+        let written = written.and_then(|held| held.modified());
+        written
+            .ok()
+            .zip(asked.checked_sub(running))
+            .is_some_and(|(written, started)| started > written)
+    }
+
+    /// How long Unpackerr has run, as its metrics say it.
+    async fn running_for(&self) -> Option<Duration> {
+        let client = lemonfiber_adapter_kit::web::client_builder().build().ok()?;
+        let asked = client.get(&self.metrics).timeout(ANSWERED_WITHIN);
+        let said = asked.send().await.ok()?.text().await.ok()?;
+        let seconds = said
+            .lines()
+            .find_map(|line| line.strip_prefix(RUNNING_FOR))?;
+        Duration::try_from_secs_f64(seconds.trim().parse().ok()?).ok()
+    }
+
     /// Whether the configuration is someone's own: neither one the adapter wrote nor the
     /// default Unpackerr's image writes.
     async fn edited(&self) -> Result<bool, Failure> {
@@ -167,10 +218,17 @@ impl Extracting for Unpackerr {
                 "{CONFIGURATION} was changed by hand, so it is left as it is"
             )));
         }
+        let configuration = marked(&configuration);
+        if self.holds(&configuration).await? {
+            return Ok(if self.started_since().await {
+                Applied::Now
+            } else {
+                Applied::OnRestart
+            });
+        }
         self.put(TEMPLATE, events::TEMPLATE.to_owned(), READABLE)
             .await?;
-        self.put(CONFIGURATION, marked(&configuration), SECRET)
-            .await?;
+        self.put(CONFIGURATION, configuration, SECRET).await?;
         Ok(Applied::OnRestart)
     }
 
