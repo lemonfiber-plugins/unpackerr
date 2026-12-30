@@ -49,6 +49,12 @@ provides      = ["archive.extract"]
 shares_config = "/unpackerr"
 posture       = "confined"
 
+[[ask]]
+service    = "unpackerr"
+capability = "library.curate"
+native     = "servarr"
+each       = true
+
 [[proof]]
 id      = "unpackerr.metrics"
 service = "unpackerr"
