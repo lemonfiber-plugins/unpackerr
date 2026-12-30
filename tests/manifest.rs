@@ -52,3 +52,35 @@ fn the_adapter_names_the_image_of_the_unpackerr_it_fronts() {
     assert_eq!(fronted, vec![unpackerr_adapter::adapter::DIGEST.to_owned()]);
     assert_eq!(named, fronted);
 }
+
+/// The core hands a tool what its plugin asks for and nothing else, so each ask here is one of
+/// the lists the adapter is handed.
+#[test]
+fn it_asks_for_everything_the_adapter_is_handed() {
+    let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/plugin.toml"))
+        .unwrap_or_default();
+    let manifest: toml::Table = text.parse().unwrap_or_default();
+    let said = |ask: &toml::Value, field: &str| {
+        ask.get(field)
+            .and_then(toml::Value::as_str)
+            .unwrap_or_default()
+            .to_owned()
+    };
+    let asks: Vec<(String, String, bool)> = manifest
+        .get("ask")
+        .and_then(toml::Value::as_array)
+        .into_iter()
+        .flatten()
+        .map(|ask| {
+            (
+                said(ask, "service"),
+                said(ask, "capability"),
+                ask.get("each").and_then(toml::Value::as_bool) == Some(true),
+            )
+        })
+        .collect();
+    assert_eq!(
+        asks,
+        [("unpackerr".to_owned(), "library.curate".to_owned(), true)]
+    );
+}
