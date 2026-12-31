@@ -136,9 +136,9 @@ impl Unpackerr {
     /// What `file` holds, or none where it is not there.
     async fn read(&self, file: &'static str) -> Result<Option<String>, Failure> {
         Shared::at(&self.directory)
-            .read(&SharedName::new(file).map_err(unshared)?)
+            .read(&SharedName::new(file).map_err(unshared(file))?)
             .await
-            .map_err(unshared)?
+            .map_err(unshared(file))?
             .map(|bytes| {
                 String::from_utf8(bytes)
                     .map_err(|_| refused_saying(&[Part::Own(file), Part::Own(" is not text")]))
@@ -147,15 +147,15 @@ impl Unpackerr {
     }
 
     /// Write `contents` to `file` with `mode`, in one step.
-    async fn put(&self, file: &str, contents: String, mode: u32) -> Result<(), Failure> {
+    async fn put(&self, file: &'static str, contents: String, mode: u32) -> Result<(), Failure> {
         Shared::at(&self.directory)
             .write(
-                &SharedName::new(file).map_err(unshared)?,
+                &SharedName::new(file).map_err(unshared(file))?,
                 contents.into_bytes(),
                 mode,
             )
             .await
-            .map_err(unshared)
+            .map_err(unshared(file))
     }
 
     /// Whether `configuration` and the template are what is written already.
@@ -294,15 +294,15 @@ fn refused_saying(parts: &[Part<'_>]) -> Failure {
     }
 }
 
-/// A file in Unpackerr's configuration directory that could not be reached: a link or
+/// `file` in Unpackerr's configuration directory, which could not be reached: a link or
 /// a file that is not plain is refused by name, and a directory that is not there to
 /// read or write leaves Unpackerr unavailable.
-fn unshared(why: Unshared) -> Failure {
-    match why {
+fn unshared(file: &'static str) -> impl Fn(Unshared) -> Failure {
+    move |why| match why {
         Unshared::Failed(..) => Failure::Unavailable {
             service: SERVICE.to_owned(),
         },
-        refusal => refused_saying(&[Part::Unshared(&refusal)]),
+        why => refused_saying(&[Part::Unshared(file, &why)]),
     }
 }
 
