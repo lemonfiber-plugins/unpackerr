@@ -18,6 +18,7 @@ use std::sync::Arc;
 use std::time::{Duration, SystemTime};
 
 use async_trait::async_trait;
+use lemonfiber_adapter_kit::guarding::own;
 use lemonfiber_adapter_kit::shared::{Shared, SharedName, Unshared};
 use lemonfiber_ports::service::{Applied, Curated, Extracting, Extraction, Failure};
 use serde::Deserialize;
@@ -26,6 +27,17 @@ use sha2::{Digest as _, Sha256};
 use self::config::{Hook, Refused};
 use self::events::Events;
 use crate::adapter::{IMAGE_DEFAULTS, METRICS};
+
+/// `$what` said of `$file`, named where it is one of these, as one fixed sentence.
+macro_rules! of_file {
+    ($file:expr, $what:literal) => {
+        match $file {
+            "unpackerr.conf" => concat!("unpackerr.conf", $what),
+            "lemonfiber-webhook.tmpl" => concat!("lemonfiber-webhook.tmpl", $what),
+            _ => concat!("a file in Unpackerr's directory", $what),
+        }
+    };
+}
 
 /// What a failure names Unpackerr as.
 const SERVICE: &str = "Unpackerr";
@@ -139,7 +151,7 @@ impl Unpackerr {
             .await
             .map_err(unshared)?
             .map(|bytes| {
-                String::from_utf8(bytes).map_err(|_| refused(&format!("{file} is not text")))
+                String::from_utf8(bytes).map_err(|_| refused(of_file!(file, " is not text")))
             })
             .transpose()
     }
@@ -214,9 +226,9 @@ impl Extracting for Unpackerr {
         )
         .map_err(|why| said(&why))?;
         if self.edited().await? {
-            return Err(refused(&format!(
-                "{CONFIGURATION} was changed by hand, so it is left as it is"
-            )));
+            return Err(refused(
+                "unpackerr.conf was changed by hand, so it is left as it is",
+            ));
         }
         let configuration = marked(&configuration);
         if self.holds(&configuration).await? {
@@ -267,22 +279,22 @@ fn ours(held: &str) -> Option<&str> {
 /// What a refusal of a curator says.
 fn said(why: &Refused) -> Failure {
     match why {
-        Refused::Kind(kind) => Failure::Unsupported {
+        Refused::Kind(_) => Failure::Unsupported {
             service: SERVICE.to_owned(),
-            detail: format!("Unpackerr watches no curator filing {kind:?}"),
+            detail: own("Unpackerr watches no curator filing this kind of media"),
             behind: None,
         },
-        Refused::Address(value) => refused(&format!("{value:?} is not an http or https address")),
+        Refused::Address(_) => refused("a curator's address is not http or https"),
         Refused::Key => refused("a curator's key is not letters and digits"),
-        Refused::Folder(value) => refused(&format!("{value:?} is not an absolute folder")),
+        Refused::Folder(_) => refused("a folder to watch is not an absolute path"),
     }
 }
 
-/// A refusal saying `detail`.
-fn refused(detail: &str) -> Failure {
+/// A refusal for `why`, a sentence of the adapter's own.
+fn refused(why: &'static str) -> Failure {
     Failure::Refused {
         service: SERVICE.to_owned(),
-        detail: detail.to_owned(),
+        detail: own(why),
     }
 }
 
@@ -294,7 +306,12 @@ fn unshared(why: Unshared) -> Failure {
         Unshared::Failed(..) => Failure::Unavailable {
             service: SERVICE.to_owned(),
         },
-        refusal => refused(&refusal.to_string()),
+        Unshared::Large(file) => {
+            refused(of_file!(file.as_str(), " is larger than the adapter reads"))
+        }
+        Unshared::Linked(file) | Unshared::Named(file) => {
+            refused(of_file!(file.as_str(), " is a link or not a plain file"))
+        }
     }
 }
 
