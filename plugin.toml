@@ -49,6 +49,12 @@ provides      = ["archive.extract"]
 shares_config = "/unpackerr"
 posture       = "confined"
 
+[service.offers."archive.extract@1"]
+operations = [
+  "watch",
+  "working",
+]
+
 [[ask]]
 service    = "unpackerr"
 capability = "library.curate"

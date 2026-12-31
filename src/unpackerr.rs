@@ -270,6 +270,7 @@ fn said(why: &Refused) -> Failure {
         Refused::Kind(kind) => Failure::Unsupported {
             service: SERVICE.to_owned(),
             detail: format!("Unpackerr watches no curator filing {kind:?}"),
+            behind: None,
         },
         Refused::Address(value) => refused(&format!("{value:?} is not an http or https address")),
         Refused::Key => refused("a curator's key is not letters and digits"),

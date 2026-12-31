@@ -3,11 +3,12 @@ use std::sync::Arc;
 
 use axum::body::Body;
 use axum::http::{header, Request, StatusCode};
+use lemonfiber_adapter_kit::testing::unborne;
 use lemonfiber_contract::adapter::{about_path, ready_path, About};
 use serde_json::json;
 use tower::ServiceExt as _;
 
-use super::{about, hook, router, DIGEST, RELEASE, UPSTREAM};
+use super::{about, hook, kit, router, DIGEST, RELEASE, UPSTREAM};
 use crate::unpackerr::events::PATH;
 use crate::unpackerr::Unpackerr;
 
@@ -80,6 +81,17 @@ fn it_says_it_speaks_archive_extract_for_the_unpackerr_its_recordings_were_taken
     assert_eq!(
         hook(),
         "http://unpackerr-adapter:8080/lemonfiber/unpackerr/events"
+    );
+}
+
+#[tokio::test]
+async fn it_answers_every_operation_it_says_it_offers_and_no_other() {
+    let directory = Directory::new("offers");
+    let unpackerr = unpackerr(&directory).await;
+
+    assert_eq!(
+        unborne(&kit(a_key(), unpackerr), &[]).await,
+        Vec::<String>::new()
     );
 }
 
