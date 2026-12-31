@@ -1,0 +1,86 @@
+[
+ [
+  "crates/lemonfiber-core/src/app/engine/before_start.rs",
+  "                    created_again: report.created_again,\n",
+  "",
+  "lemonfiber-core",
+  "one_that_lost_its_network_is_named_before_the_yes_as_after_it"
+ ],
+ [
+  "crates/lemonfiber-core/src/app/engine/switch.rs",
+  "                        created_again: rehearsed.created_again,\n",
+  "",
+  "lemonfiber-core",
+  "one_that_lost_its_network_is_named_before_the_yes_as_after_it"
+ ],
+ [
+  "crates/lemonfiber-core/src/app/engine/streaming.rs",
+  "        .creating_again(crate::app::project::Loosened::from(&report))",
+  "",
+  "lemonfiber-core",
+  "one_that_lost_its_network_is_named_before_the_yes_as_after_it"
+ ],
+ [
+  "crates/lemonfiber-core/src/app/engine/before_start.rs",
+  "                    narrowed: crate::app::autostart::narrowing(ctx, action, forms),\n",
+  "",
+  "lemonfiber-core",
+  "a_start_of_fewer_forms_says_what_it_leaves_out_before_the_yes_as_after_it"
+ ],
+ [
+  "crates/lemonfiber-core/src/app/engine.rs",
+  "            report.narrowed = super::autostart::narrowing(ctx, action, forms);\n",
+  "",
+  "lemonfiber-core",
+  "a_start_of_fewer_forms_says_what_it_leaves_out_before_the_yes_as_after_it"
+ ],
+ [
+  "crates/lemonfiber-core/src/app/engine/before_start.rs",
+  "let topology = ends.as_ref().unwrap_or(topology);",
+  "let _ = &ends;",
+  "lemonfiber-core",
+  "one_on_a_network_the_install_declares_is_named_neither_before_nor_after"
+ ],
+ [
+  "crates/lemonfiber-core/src/app/project/converging/severed.rs",
+  "                unread.insert(container.service.clone());\n",
+  "",
+  "lemonfiber-core",
+  "what_the_engine_does_not_answer_is_said_and_is_not_read_as_nothing"
+ ],
+ [
+  "crates/lemonfiber-core/src/autostart/run/narrowed.rs",
+  "Err(why) => return Some(unsaid(&why.summary)),",
+  "Err(_) => return None,",
+  "lemonfiber-core",
+  "a_start_beside_one_that_cannot_be_read_says_so"
+ ],
+ [
+  "crates/lemonfiber/src/render/moving.rs",
+  "    lines.extend(super::stack::costing(report));\n    lines.extend(installing(&report.installing, answering(report)));",
+  "    lines.extend(installing(&report.installing, answering(report)));",
+  "lemonfiber",
+  "a_start_nobody_agreed_to_says_what_it_would_cost"
+ ],
+ [
+  "crates/lemonfiber-core/src/wiring/run.rs",
+  "created_again_unread: again.unread.clone(),",
+  "created_again_unread: None,",
+  "lemonfiber-core",
+  "a_part_chosen_back_the_engine_says_nothing_of"
+ ],
+ [
+  "crates/lemonfiber-core/src/app/project/converging/severed.rs",
+  "    if services.is_empty() {\n        return Loosened::default();\n    }\n",
+  "",
+  "lemonfiber-core",
+  "a_part_chosen_back_the_engine_says_nothing_of"
+ ],
+ [
+  "crates/lemonfiber/src/render/wiring.rs",
+  "    if let Some(unread) = &report.created_again_unread {\n        lines.put(plain(unread));\n    }\n",
+  "",
+  "lemonfiber",
+  "a_part_it_cannot_be_said_of_whether"
+ ]
+]
