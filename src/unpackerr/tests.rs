@@ -1,7 +1,6 @@
 use std::os::unix::fs::PermissionsExt as _;
 use std::path::{Path, PathBuf};
 
-use lemonfiber_adapter_kit::shared::Unshared;
 use lemonfiber_ports::service::{Applied, Curated, Extracting as _, Failure};
 
 use super::{events, Unpackerr, CONFIGURATION, TEMPLATE};
@@ -352,21 +351,4 @@ async fn any_configuration_but_its_own_or_the_images_default_is_named_and_left()
         );
         assert_eq!(directory.file(CONFIGURATION), theirs);
     }
-}
-
-#[test]
-fn a_file_that_cannot_be_used_is_named_where_the_adapter_knows_it() {
-    let said = |why| match super::unshared(why) {
-        Failure::Refused { detail, .. } => detail,
-        other => format!("{other:?}"),
-    };
-
-    assert_eq!(
-        said(Unshared::Large(CONFIGURATION.to_owned())),
-        format!("{CONFIGURATION} is larger than the adapter reads")
-    );
-    assert_eq!(
-        said(Unshared::Linked("elsewhere".to_owned())),
-        "a file in Unpackerr's directory is a link or not a plain file"
-    );
 }

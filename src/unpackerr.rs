@@ -18,7 +18,7 @@ use std::sync::Arc;
 use std::time::{Duration, SystemTime};
 
 use async_trait::async_trait;
-use lemonfiber_adapter_kit::guarding::own;
+use lemonfiber_adapter_kit::guarding::{own, sentence, Part};
 use lemonfiber_adapter_kit::shared::{Shared, SharedName, Unshared};
 use lemonfiber_ports::service::{Applied, Curated, Extracting, Extraction, Failure};
 use serde::Deserialize;
@@ -27,17 +27,6 @@ use sha2::{Digest as _, Sha256};
 use self::config::{Hook, Refused};
 use self::events::Events;
 use crate::adapter::{IMAGE_DEFAULTS, METRICS};
-
-/// `$what` said of `$file`, named where it is one of these, as one fixed sentence.
-macro_rules! of_file {
-    ($file:expr, $what:literal) => {
-        match $file {
-            "unpackerr.conf" => concat!("unpackerr.conf", $what),
-            "lemonfiber-webhook.tmpl" => concat!("lemonfiber-webhook.tmpl", $what),
-            _ => concat!("a file in Unpackerr's directory", $what),
-        }
-    };
-}
 
 /// What a failure names Unpackerr as.
 const SERVICE: &str = "Unpackerr";
@@ -145,13 +134,14 @@ impl Unpackerr {
     }
 
     /// What `file` holds, or none where it is not there.
-    async fn read(&self, file: &str) -> Result<Option<String>, Failure> {
+    async fn read(&self, file: &'static str) -> Result<Option<String>, Failure> {
         Shared::at(&self.directory)
             .read(&SharedName::new(file).map_err(unshared)?)
             .await
             .map_err(unshared)?
             .map(|bytes| {
-                String::from_utf8(bytes).map_err(|_| refused(of_file!(file, " is not text")))
+                String::from_utf8(bytes)
+                    .map_err(|_| refused_saying(&[Part::Own(file), Part::Own(" is not text")]))
             })
             .transpose()
     }
@@ -226,9 +216,10 @@ impl Extracting for Unpackerr {
         )
         .map_err(|why| said(&why))?;
         if self.edited().await? {
-            return Err(refused(
-                "unpackerr.conf was changed by hand, so it is left as it is",
-            ));
+            return Err(refused_saying(&[
+                Part::Own(CONFIGURATION),
+                Part::Own(" was changed by hand, so it is left as it is"),
+            ]));
         }
         let configuration = marked(&configuration);
         if self.holds(&configuration).await? {
@@ -290,11 +281,16 @@ fn said(why: &Refused) -> Failure {
     }
 }
 
-/// A refusal for `why`, a sentence of the adapter's own.
+/// A refusal for `why`, a sentence written into the adapter.
 fn refused(why: &'static str) -> Failure {
+    refused_saying(&[Part::Own(why)])
+}
+
+/// A refusal for the sentence `parts` make together.
+fn refused_saying(parts: &[Part<'_>]) -> Failure {
     Failure::Refused {
         service: SERVICE.to_owned(),
-        detail: own(why),
+        detail: sentence(parts),
     }
 }
 
@@ -306,12 +302,7 @@ fn unshared(why: Unshared) -> Failure {
         Unshared::Failed(..) => Failure::Unavailable {
             service: SERVICE.to_owned(),
         },
-        Unshared::Large(file) => {
-            refused(of_file!(file.as_str(), " is larger than the adapter reads"))
-        }
-        Unshared::Linked(file) | Unshared::Named(file) => {
-            refused(of_file!(file.as_str(), " is a link or not a plain file"))
-        }
+        refusal => refused_saying(&[Part::Unshared(&refusal)]),
     }
 }
 
