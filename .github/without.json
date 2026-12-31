@@ -1,0 +1,86 @@
+[
+ [
+  "crates/lemonfiber-core/src/seed/run/connecting.rs",
+  ".filter(|asker| !beside::asked_behind(fillers, asker, &ask.capability))",
+  "",
+  "lemonfiber-core",
+  "an_adapter_asking_beside_its_upstream_leaves_the_upstream_told_once"
+ ],
+ [
+  "crates/lemonfiber-core/src/app/plugins/proving.rs",
+  "    if removed {\n",
+  "    if removed && false {\n",
+  "lemonfiber-core",
+  "an_installed_service_declaring_egress_starts_and_leaves_with_its_egress"
+ ],
+ [
+  "crates/lemonfiber-core/src/app/project/converging.rs",
+  "        crate::seed::run::taken_away(ctx, gone.iter().map(String::as_str));\n",
+  "",
+  "lemonfiber-core",
+  "a_stopped_container_starting_on_a_network_that_went_is_created_again"
+ ],
+ [
+  "crates/lemonfiber-core/src/seed/run/restarting.rs",
+  "if owed { Applied::OnRestart } else { applied }",
+  "{ let _ = owed; applied }",
+  "lemonfiber-core",
+  "a_restart_that_failed_is_owed_until_one_comes_through"
+ ],
+ [
+  "crates/lemonfiber-core/src/seed/run/fronting.rs",
+  "if served == wanted && !owed {",
+  "if served == wanted && (owed || !owed) {",
+  "lemonfiber-core",
+  "a_proxy_not_started_again_is_applied_the_table_it_answers"
+ ],
+ [
+  "crates/lemonfiber-core/src/seed/run/fronting.rs",
+  "Err(untold) => return untold,",
+  "Err(_) => false,",
+  "lemonfiber-core",
+  "a_proxy_not_started_again_is_applied_the_table_it_answers"
+ ],
+ [
+  "crates/lemonfiber-core/src/seed/run/routing_out.rs",
+  "if held == *wanted && !owed {",
+  "if held == *wanted && (owed || !owed) {",
+  "lemonfiber-core",
+  "a_service_not_started_again_is_started_by_the_next_pass"
+ ],
+ [
+  "crates/lemonfiber-core/src/seed/run/proxies.rs",
+  "Ok(false) if held == [door.as_str()]",
+  "Ok(_) if held == [door.as_str()]",
+  "lemonfiber-core",
+  "a_server_not_started_again_is_started_by_the_next_pass"
+ ],
+ [
+  "crates/lemonfiber-core/src/seed/run/automating.rs",
+  "Ok(Handed::Unchanged) => tool.already(ctx).await,",
+  "Ok(Handed::Unchanged) => State::AlreadyWired,",
+  "lemonfiber-core",
+  "a_tool_holding_everything_still_has_the_sibling_left_behind_started"
+ ],
+ [
+  "crates/lemonfiber-core/src/seed/run/restarting.rs",
+  "            if left.is_none() {\n",
+  "            if left.is_some() {\n                owed::settled(ctx, rehearsal);\n            } else {\n",
+  "lemonfiber-core",
+  "a_sibling_left_as_it_was_is_started_again_alone_once_the_gate_passes_it"
+ ],
+ [
+  "crates/lemonfiber-core/src/seed/run/quality.rs",
+  "            Ok(false) => restarting.already(ctx).await,\n",
+  "            Ok(_) => restarting.already(ctx).await,\n",
+  "lemonfiber-core",
+  "a_sync_not_started_again_is_started_by_the_next_seed"
+ ],
+ [
+  "crates/lemonfiber-core/src/seed/run/quality/reconciling.rs",
+  "if restart || owed {",
+  "if restart {",
+  "lemonfiber-core",
+  "a_sync_owed_a_restart_is_started_again_though_nothing_is_written"
+ ]
+]
