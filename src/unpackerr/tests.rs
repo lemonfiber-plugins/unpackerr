@@ -57,6 +57,103 @@ fn token_in(written: &str) -> Option<String> {
         .map(str::to_owned)
 }
 
+/// Unpackerr's metrics, saying it has run for `seconds`, or nothing of how long where none is
+/// given, answered at the address returned.
+async fn metrics(seconds: Option<&str>) -> String {
+    let said = seconds.map_or_else(String::new, |seconds| {
+        format!("unpackerr_uptime_seconds_total {seconds}\n")
+    });
+    let said = format!("# TYPE unpackerr_uptime_seconds_total counter\n{said}go_goroutines 9\n");
+    let Ok(listener) = tokio::net::TcpListener::bind("127.0.0.1:0").await else {
+        unreachable!("a loopback port is free");
+    };
+    let at = listener.local_addr().map(|at| at.to_string());
+    let answering = axum::Router::new().route(
+        "/metrics",
+        axum::routing::get(move || std::future::ready(said)),
+    );
+    tokio::spawn(async move { axum::serve(listener, answering).await });
+    format!("http://{}/metrics", at.unwrap_or_default())
+}
+
+/// The configuration in `directory` said to be written `ago` seconds ago.
+fn aged(directory: &Directory, ago: u64) {
+    let then = std::time::SystemTime::now() - std::time::Duration::from_secs(ago);
+    let aged = std::fs::File::options()
+        .write(true)
+        .open(directory.0.join(CONFIGURATION))
+        .and_then(|file| file.set_modified(then));
+    assert!(aged.is_ok());
+}
+
+/// A start stops what Unpackerr is extracting, so it is asked for only where it takes
+/// something up: what is written already asks for one until Unpackerr started since, and is
+/// not written again, however often it is handed.
+#[tokio::test]
+async fn curators_written_already_ask_for_a_start_until_unpackerr_started_since() {
+    for (name, running, owed) in [
+        ("started-since", Some("60.25"), Applied::Now),
+        (
+            "not-started-since",
+            Some("1.8596772430000001e+03"),
+            Applied::OnRestart,
+        ),
+        ("nothing-said", None, Applied::OnRestart),
+        ("no-number-said", Some("NaN"), Applied::OnRestart),
+    ] {
+        let directory = Directory::new(name);
+        let Some(unpackerr) = unpackerr(&directory.0).await else {
+            unreachable!("a token is minted");
+        };
+        let unpackerr = unpackerr.measured_at(metrics(running).await);
+        let first = unpackerr.watch(&curators()).await;
+        assert!(matches!(first, Ok(Applied::OnRestart)), "{name}");
+        aged(&directory, 600);
+        for _ in 0..2 {
+            assert_eq!(
+                unpackerr.watch(&curators()).await.ok(),
+                Some(owed),
+                "{name}"
+            );
+        }
+    }
+}
+
+#[tokio::test]
+async fn an_unpackerr_that_does_not_answer_is_asked_to_start() {
+    let directory = Directory::new("unanswered");
+    let Some(unpackerr) = unpackerr(&directory.0).await else {
+        unreachable!("a token is minted");
+    };
+    let unpackerr = unpackerr.measured_at("http://127.0.0.1:1/metrics".to_owned());
+    for _ in 0..2 {
+        let handed = unpackerr.watch(&curators()).await;
+        assert!(matches!(handed, Ok(Applied::OnRestart)));
+    }
+}
+
+#[tokio::test]
+async fn another_curator_or_a_template_gone_asks_for_a_start_however_lately_it_started() {
+    let directory = Directory::new("changed");
+    let Some(unpackerr) = unpackerr(&directory.0).await else {
+        unreachable!("a token is minted");
+    };
+    let unpackerr = unpackerr.measured_at(metrics(Some("0.5")).await);
+    assert!(unpackerr.watch(&curators()).await.is_ok());
+    assert!(std::fs::remove_file(directory.0.join(TEMPLATE)).is_ok());
+    let again = unpackerr.watch(&curators()).await;
+    assert!(matches!(again, Ok(Applied::OnRestart)));
+    assert_eq!(directory.file(TEMPLATE), events::TEMPLATE);
+
+    let mut moved = curators();
+    for one in &mut moved {
+        "http://sonarr:9000".clone_into(&mut one.address);
+    }
+    let again = unpackerr.watch(&moved).await;
+    assert!(matches!(again, Ok(Applied::OnRestart)));
+    assert!(directory.file(CONFIGURATION).contains("sonarr:9000"));
+}
+
 #[tokio::test]
 async fn curators_watched_are_written_owner_only_with_the_template_beside_them() {
     let directory = Directory::new("watch");

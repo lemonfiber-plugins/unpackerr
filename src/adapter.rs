@@ -17,6 +17,9 @@ pub const ADDRESS: &str = "/unpackerr";
 /// Where Unpackerr reaches the adapter, by its service id and the port it listens on.
 pub const REACHED_AT: &str = "http://unpackerr-adapter:8080";
 
+/// Where Unpackerr answers its metrics, by its service id and the port it listens on.
+pub const METRICS: &str = "http://unpackerr:5656/metrics";
+
 /// The upstream this adapter fronts, as its project names itself.
 pub const UPSTREAM: &str = "Unpackerr";
 
