@@ -1,0 +1,107 @@
+[
+ [
+  "crates/lemonfiber-core/src/plugin/conforming.rs",
+  "short: asked.is_some_and(|asked| one.minor < asked),",
+  "short: false,",
+  "lemonfiber-core",
+  "each_contract_says_the_lowest_minor_asked_beside_the_one_declared"
+ ],
+ [
+  "crates/lemonfiber-core/src/plugin/conforming.rs",
+  "known.name == one.capability && known.major == one.major",
+  "!known.name.is_empty()",
+  "lemonfiber-core",
+  "each_contract_says_the_lowest_minor_asked_beside_the_one_declared"
+ ],
+ [
+  "crates/lemonfiber-core/src/plugin/conforming.rs",
+  "Came::Spare(name) => Some(name.to_owned()),",
+  "Came::Spare(_) => None,",
+  "lemonfiber-core",
+  "a_field_the_core_leaves_out_is_named_with_its_operation"
+ ],
+ [
+  "crates/lemonfiber-core/src/app/needing.rs",
+  "                    && gate.from > spoken.minor",
+  "                    && gate.from > u32::MAX - 1",
+  "lemonfiber-core",
+  "an_operation_gone_without_asks_for_no_minor_and_neither_does_a_field_of_it"
+ ],
+ [
+  "crates/lemonfiber-core/src/app/needing.rs",
+  "offered.operations.contains(one.operation)",
+  "offered.operations.is_empty()",
+  "lemonfiber-core",
+  "an_operation_gone_without_asks_for_no_minor_and_neither_does_a_field_of_it"
+ ],
+ [
+  "crates/lemonfiber-core/src/app/needing.rs",
+  ".spare(\"completed\")",
+  ".field(\"completed\")",
+  "lemonfiber-core",
+  "a_field_that_is_left_out_asks_for_no_minor"
+ ],
+ [
+  "crates/lemonfiber-core/src/app/needing.rs",
+  "source::MAJOR, 3, \"invite\")",
+  "source::MAJOR, 2, \"invite\")",
+  "lemonfiber-core",
+  "every_entry_came_to_its_contract_at_the_minor_it_names"
+ ],
+ [
+  "crates/lemonfiber/src/render/plugin/conformance.rs",
+  "    if !read.asks.is_empty() {",
+  "    if false {",
+  "lemonfiber",
+  "what_is_asked_of_each_contract_is_said_and_fails_no_plugin"
+ ],
+ [
+  "crates/lemonfiber-core/src/seed/run/curating.rs",
+  "COMPLETED.met_by(self.answering)",
+  "self.answering.declares(curate::CAPABILITY, curate::MAJOR).is_some_and(|minor| minor >= 10)",
+  "lemonfiber",
+  "a_fillers_minor_is_read_by_the_table_alone"
+ ],
+ [
+  "crates/lemonfiber-core/src/seed/run/subtitles/forgetting.rs",
+  "            if !untold.is_empty() {",
+  "            if false && !untold.is_empty() {",
+  "lemonfiber-core",
+  "an_item_its_curator_files_by_text_is_not_forgotten_through_an_older_finder"
+ ],
+ [
+  "crates/lemonfiber-core/src/seed/run/curating.rs",
+  "        wirings.extend(untold_folder(curator));\n",
+  "        let _ = untold_folder;\n",
+  "lemonfiber-core",
+  "a_curator_from_before_completed_folders_is_handed_none"
+ ],
+ [
+  "crates/lemonfiber-core/src/seed/run/owning.rs",
+  "        if claimable.speaker.accounts_at.is_some() {",
+  "        if false {",
+  "lemonfiber-core",
+  "an_outside_account_that_could_not_be_opted_out_is_warned_of"
+ ],
+ [
+  "crates/lemonfiber-core/src/doctor/owned.rs",
+  "        if ours && !part.opts && part.outside {",
+  "        if false {",
+  "lemonfiber-core",
+  "an_outside_account_nobody_can_be_asked_to_opt_out_is_said_to_be_unknown"
+ ],
+ [
+  "crates/lemonfiber-core/src/seed/run/decline.rs",
+  "        (TOLD_WHOSE, \"whose locks it may take over\")",
+  "        return None;",
+  "lemonfiber-core",
+  "a_service_too_old_to_be_told_something_is_said_with_what_brings_it_along"
+ ],
+ [
+  "crates/lemonfiber-core/src/seed/run/curating.rs",
+  "so it is not told the folder its downloads complete into",
+  "so nothing is said",
+  "lemonfiber",
+  "every_entry_of_the_table_is_refused_or_said_wherever_it_is_weighed"
+ ]
+]
